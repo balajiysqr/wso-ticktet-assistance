@@ -1,0 +1,30 @@
+<div class="page-header"><div><h1>Approvals</h1><p>Review proposed corrections and their supporting evidence.</p></div></div>
+@if (!auth.account()?.approvalsEnabled) {
+  <section class="panel tab-content"><span class="tag gray">Phase 1</span><h2>Approvals are disabled</h2><p>Authorization investigations run in read-only mode.</p></section>
+} @else {
+  <p class="notice">Approvals apply to synthetic local roster data.</p>
+  @if (feedback()) { <p class="notice" [class.error]="feedbackError()" role="status">{{ feedback() }}</p> }
+  @if (result()?.data; as requests) {
+    @for (request of requests; track request.approval.id) {
+      <section class="panel tab-content approval-card">
+        <div class="section-heading inline">
+          <h2><a class="ticket-link" [routerLink]="['/tickets', request.ticketId]">{{ request.ticketNumber }}</a></h2>
+          <wso-status [value]="request.status" />
+        </div>
+        <p>{{ request.approval.proposedCorrection }}</p>
+        <dl class="details-grid">
+          <div><dt>Existing value</dt><dd>{{ request.approval.existingValue }}</dd></div>
+          <div><dt>Proposed value</dt><dd>{{ request.approval.proposedValue }}</dd></div>
+          <div><dt>Expires</dt><dd>{{ request.approval.expires | date:'medium' }}</dd></div>
+          <div><dt>Approver</dt><dd>{{ request.approval.approver || 'Pending decision' }}</dd></div>
+        </dl>
+        <h3>Supporting evidence</h3>
+        <ul>@for (row of request.evidence; track row.reference) { <li>{{ row.kind }} · <code>{{ row.reference }}</code></li> }</ul>
+        @if (request.status === 'AWAITING_APPROVAL' && auth.has('APPROVER')) {
+          <div class="actions"><button mat-flat-button [disabled]="working()" (click)="decide(request, 'approve')">Approve</button>
+            <button mat-stroked-button [disabled]="working()" (click)="decide(request, 'reject')">Reject</button></div>
+        }
+      </section>
+    } @empty { <section class="panel"><wso-state [empty]="true" message="No correction proposals are available." /></section> }
+  } @else { <wso-state [loading]="!result()" [error]="result()?.error ?? false" /> }
+}

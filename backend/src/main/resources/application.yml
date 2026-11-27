@@ -1,0 +1,56 @@
+spring:
+  application:
+    name: wso-intelligence
+  profiles:
+    default: local
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+      fail-on-trailing-tokens: true
+server:
+  port: ${PORT:8090}
+  error:
+    whitelabel:
+      enabled: false
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+wso:
+  processing-target: ${WSO_PROCESSING_TARGET:5m}
+  processing-timeout: ${WSO_PROCESSING_TIMEOUT:3m}
+  ai-timeout: ${WSO_AI_TIMEOUT:25s}
+  max-attempts: ${WSO_MAX_ATTEMPTS:4}
+  concurrency: ${WSO_CONCURRENCY:4}
+  retention-days: ${WSO_RETENTION_DAYS:90}
+  local-database: ${WSO_LOCAL_DATABASE:jdbc:h2:file:./data/wso}
+  vertex-location: ${WSO_VERTEX_LOCATION:us-central1}
+  model: ${WSO_MODEL:gemini-2.5-flash}
+  prompt-version: ${WSO_PROMPT_VERSION:1}
+  prompt-directory: ${WSO_PROMPT_DIRECTORY:classpath:prompts}
+  roles-claim: ${WSO_ROLES_CLAIM:roles}
+  approvals-enabled: ${WSO_APPROVALS_ENABLED:false}
+  use-vertex-locally: ${WSO_USE_VERTEX_LOCALLY:false}
+  project: ${WSO_PROJECT:}
+  automation-database: ${WSO_AUTOMATION_DATABASE:}
+  topic: ${WSO_TOPIC:}
+  subscription: ${WSO_SUBSCRIPTION:}
+  dead-subscription: ${WSO_DEAD_SUBSCRIPTION:}
+  push-audience: ${WSO_PUSH_AUDIENCE:}
+  push-email: ${WSO_PUSH_EMAIL:}
+  issuer: ${WSO_ISSUER:}
+  audience: ${WSO_AUDIENCE:}
+  oidc-client-id: ${WSO_OIDC_CLIENT_ID:}
+  datastore-project: ${WSO_DATASTORE_PROJECT:}
+  datastore-database: ${WSO_DATASTORE_DATABASE:}
+  identity-field: ${WSO_IDENTITY_FIELD:}
+  active-field: ${WSO_ACTIVE_FIELD:}
+  authoritative-kinds: ${WSO_AUTHORITATIVE_KINDS:}
+  service-now-url: ${WSO_SERVICENOW_URL:}
+  service-now-token: ${WSO_SERVICENOW_TOKEN:}
+  service-now-table: ${WSO_SERVICENOW_TABLE:}
+  service-now-identity-field: ${WSO_SERVICENOW_IDENTITY_FIELD:}
+  service-now-environment-field: ${WSO_SERVICENOW_ENVIRONMENT_FIELD:}
+  live-policy-approved: ${WSO_LIVE_POLICY_APPROVED:false}
+  record-environment-field: ${WSO_RECORD_ENVIRONMENT_FIELD:}

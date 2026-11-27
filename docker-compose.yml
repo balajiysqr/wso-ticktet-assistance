@@ -1,0 +1,17 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      WSO_SEED_DEMO: ${WSO_SEED_DEMO:-true}
+      WSO_APPROVALS_ENABLED: ${WSO_APPROVALS_ENABLED:-false}
+      WSO_WEBHOOK_SECRET: ${WSO_WEBHOOK_SECRET:-local-webhook}
+    ports:
+      - "127.0.0.1:8090:8090"
+    volumes:
+      - automation-data:/app/data
+
+volumes:
+  automation-data:

@@ -1,0 +1,8 @@
+wso:
+  mode: local
+  live: false
+  webhook-secret: ${WSO_WEBHOOK_SECRET:local-webhook}
+  assignment-groups: ${WSO_ASSIGNMENT_GROUPS:wso-support}
+  environments: ${WSO_ENVIRONMENTS:UAT,PROD}
+  rules-resource: classpath:rules/demo.json
+  seed-demo: ${WSO_SEED_DEMO:true}

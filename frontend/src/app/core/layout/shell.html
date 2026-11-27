@@ -1,0 +1,65 @@
+@if (auth.account(); as user) {
+  <div class="shell" [class.collapsed]="collapsed()" [class.mobile-open]="menuOpen()">
+    @if (menuOpen()) { <button type="button" class="sidebar-overlay" aria-label="Close navigation" (click)="closeNavigation()"></button> }
+    <aside class="sidebar">
+      <a class="brand" routerLink="/dashboard" (click)="closeNavigation()" aria-label="WSO Intelligence dashboard">
+        <span class="brand-mark" aria-hidden="true">W</span>
+        <span class="brand-label">WSO Intelligence</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a routerLink="/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page" aria-label="Dashboard" (click)="closeNavigation()">
+          <span class="nav-icon" aria-hidden="true">⊞</span><span class="nav-label">Dashboard</span>
+        </a>
+        <a routerLink="/tickets" routerLinkActive="active" ariaCurrentWhenActive="page" aria-label="Tickets" (click)="closeNavigation()">
+          <span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">Tickets</span>
+        </a>
+        <a routerLink="/approvals" routerLinkActive="active" ariaCurrentWhenActive="page" aria-label="Approvals" (click)="closeNavigation()">
+          <span class="nav-icon" aria-hidden="true">◇</span><span class="nav-label">Approvals</span>
+        </a>
+        <a routerLink="/audit" routerLinkActive="active" ariaCurrentWhenActive="page" aria-label="Audit history" (click)="closeNavigation()">
+          <span class="nav-icon" aria-hidden="true">◷</span><span class="nav-label">Audit history</span>
+        </a>
+      </nav>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <button mat-icon-button type="button" class="nav-toggle" aria-label="Toggle navigation" (click)="toggleNavigation()">☰</button>
+        <span class="topbar-title">Authorization operations</span>
+        <div class="topbar-right">
+          <span class="environment"><span class="environment-dot"></span>{{ user.mode === 'local' ? 'Local demo' : (user.mode === 'uat' ? 'UAT' : 'Production') }}</span>
+          <button mat-button class="profile" [matMenuTriggerFor]="profile" aria-label="Account options">
+            <span class="avatar" aria-hidden="true">{{ user.username.charAt(0).toUpperCase() }}</span>
+            <span class="username">{{ user.username }}</span><span aria-hidden="true">⌄</span>
+          </button>
+          <mat-menu #profile="matMenu">
+            <div class="profile-roles">{{ user.roles.join(' · ') }}</div>
+            <button mat-menu-item (click)="auth.signOut()">Sign out</button>
+          </mat-menu>
+        </div>
+      </header>
+      <main class="content" id="main-content"><router-outlet /></main>
+    </div>
+  </div>
+} @else {
+  <main class="signin">
+    <section class="panel login">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">W</span><h1>WSO Intelligence</h1></div>
+      @if (!auth.ready()) {
+        <p role="status">Connecting…</p>
+      } @else if (auth.mode() === 'local') {
+        <h2>Sign in to the local demo</h2>
+        <form [formGroup]="form" (ngSubmit)="signIn()">
+          <mat-form-field appearance="outline"><mat-label>Username</mat-label><input matInput formControlName="username" autocomplete="username"></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Password</mat-label><input matInput type="password" formControlName="password" autocomplete="current-password"></mat-form-field>
+          <button mat-flat-button type="submit" [disabled]="form.invalid || signingIn()">{{ signingIn() ? 'Signing in…' : 'Sign in' }}</button>
+        </form>
+        <p class="demo-help">Demo operator: <code>operator</code> / <code>local-operator</code></p>
+      } @else if (auth.mode()) {
+        <button mat-flat-button (click)="auth.sso()">Sign in with your organization</button>
+      } @else {
+        <button mat-flat-button (click)="auth.initialize()">Try again</button>
+      }
+      @if (auth.error()) { <p class="notice error" role="alert">{{ auth.error() }}</p> }
+    </section>
+  </main>
+}

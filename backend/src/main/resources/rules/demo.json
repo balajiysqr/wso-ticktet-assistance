@@ -1,0 +1,83 @@
+{
+  "version": "demo-1",
+  "demo": true,
+  "rules": [
+    {
+      "id": "DEMO-01",
+      "name": "Identity mapping consistency",
+      "description": "Demonstration only. Identity mapping consistency.",
+      "role": null,
+      "environment": "*",
+      "check": "IDENTITY",
+      "requiredEvidence": "Authoritative identity mapping",
+      "severity": "HIGH",
+      "recommendation": "Review the identity mapping with the roster owner."
+    },
+    {
+      "id": "DEMO-02",
+      "name": "Role-specific roster record",
+      "description": "Demonstration only. Role-specific roster record.",
+      "role": null,
+      "environment": "*",
+      "check": "REQUIRED_RECORD",
+      "requiredEvidence": "Approved role roster evidence",
+      "severity": "MEDIUM",
+      "recommendation": "Confirm the expected roster record with the roster owner."
+    },
+    {
+      "id": "DEMO-03",
+      "name": "Active status",
+      "description": "Demonstration only. Active status.",
+      "role": null,
+      "environment": "*",
+      "check": "ACTIVE",
+      "requiredEvidence": "Authoritative boolean status",
+      "severity": "HIGH",
+      "recommendation": "Confirm the active value with the roster owner."
+    },
+    {
+      "id": "DEMO-04",
+      "name": "Environment consistency",
+      "description": "Demonstration only. Environment consistency.",
+      "role": null,
+      "environment": "*",
+      "check": "ENVIRONMENT",
+      "requiredEvidence": "Authoritative environment evidence",
+      "severity": "MEDIUM",
+      "recommendation": "Check the configured environment."
+    },
+    {
+      "id": "DEMO-05",
+      "name": "Duplicate identity",
+      "description": "Demonstration only. Duplicate identity.",
+      "role": null,
+      "environment": "*",
+      "check": "DUPLICATE",
+      "requiredEvidence": "Authoritative roster records",
+      "severity": "HIGH",
+      "recommendation": "Review duplicate candidate records."
+    },
+    {
+      "id": "DEMO-06",
+      "name": "Authoritative evidence",
+      "description": "Demonstration only. Authoritative evidence.",
+      "role": null,
+      "environment": "*",
+      "check": "AUTHORITATIVE",
+      "requiredEvidence": "Authoritative roster evidence",
+      "severity": "HIGH",
+      "recommendation": "Collect evidence from the approved source."
+    },
+    {
+      "id": "DEMO-07",
+      "name": "Missing information",
+      "description": "Demonstration only. Missing information.",
+      "role": null,
+      "environment": "*",
+      "check": "MISSING_INFORMATION",
+      "requiredEvidence": "Approved investigation evidence",
+      "severity": "MEDIUM",
+      "recommendation": "Request the missing evidence."
+    }
+  ]
+}

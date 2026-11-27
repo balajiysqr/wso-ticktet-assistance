@@ -1,0 +1,47 @@
+<div class="page-header">
+  <div><h1>Tickets</h1><p>Search authorization tickets and open their investigation results.</p></div>
+  <div class="actions">
+    <button mat-stroked-button (click)="download('csv')" [disabled]="working()">Export CSV</button>
+    <button mat-stroked-button (click)="download('xlsx')" [disabled]="working()">Export Excel</button>
+  </div>
+</div>
+<section class="panel filter-panel" aria-label="Ticket filters">
+  <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
+    <mat-form-field appearance="outline"><mat-label>Ticket number</mat-label><input matInput formControlName="number" maxlength="40"></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Status</mat-label><mat-select formControlName="status"><mat-option value="">All statuses</mat-option>@for (item of statuses; track item) { <mat-option [value]="item">{{ readable(item) }}</mat-option> }</mat-select></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Role</mat-label><mat-select formControlName="role"><mat-option value="">All roles</mat-option>@for (item of roles; track item) { <mat-option [value]="item">{{ readable(item) }}</mat-option> }</mat-select></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Environment</mat-label><input matInput formControlName="environment" maxlength="40" placeholder="e.g. UAT"></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Issue category</mat-label><mat-select formControlName="category"><mat-option value="">All categories</mat-option>@for (item of categories; track item) { <mat-option [value]="item">{{ readable(item) }}</mat-option> }</mat-select></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Received from</mat-label><input matInput type="date" formControlName="from"></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Received through</mat-label><input matInput type="date" formControlName="to"></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Sort by</mat-label><mat-select formControlName="sort"><mat-option value="updatedAt,desc">Latest update</mat-option><mat-option value="receivedAt,desc">Newest received</mat-option><mat-option value="receivedAt,asc">Oldest received</mat-option><mat-option value="number,asc">Ticket number</mat-option></mat-select></mat-form-field>
+    <div class="actions filter-actions"><button mat-flat-button type="submit">Apply filters</button><button mat-button type="button" (click)="reset()">Clear</button></div>
+  </form>
+</section>
+@if (feedback()) { <p class="notice" [class.error]="feedbackError()" role="status">{{ feedback() }}</p> }
+<section class="panel">
+  @if (result()?.data; as page) {
+    @if (page.items.length) {
+      <div class="table-scroll"><table aria-label="Tickets">
+        <thead><tr><th>Ticket number</th><th>Role</th><th>Environment</th><th>Issue category</th><th>Status</th><th>Received</th><th>Duration</th><th>Last updated</th><th>Actions</th></tr></thead>
+        <tbody>@for (row of page.items; track row.id) {
+          <tr>
+            <td><a class="ticket-link" [routerLink]="['/tickets', row.id]">{{ row.number }}</a></td>
+            <td>{{ readable(row.role) }}</td><td><span class="env-tag">{{ row.environment }}</span></td>
+            <td>{{ readable(row.category) }}</td><td><wso-status [value]="row.status" /></td>
+            <td>{{ row.receivedAt | date:'MMM d, h:mm a' }}</td><td>{{ duration(row.processingSeconds) }}</td>
+            <td>{{ row.updatedAt | date:'MMM d, h:mm a' }}</td>
+            <td class="row-actions">
+              <a mat-button [routerLink]="['/tickets', row.id]" [queryParams]="{tab: '2'}">Investigation</a>
+              @if (row.status === 'FAILED' && auth.has('OPERATOR', 'ADMIN')) {
+                <button mat-button (click)="retry(row)" [disabled]="working()">Retry</button>
+              }
+            </td>
+          </tr>
+        }</tbody>
+      </table></div>
+    } @else { <wso-state [empty]="true" message="No tickets match these filters." /> }
+    <mat-paginator [length]="page.total" [pageIndex]="page.page" [pageSize]="page.size" [pageSizeOptions]="[10, 20, 50]"
+      (page)="paginate($event)" aria-label="Ticket pages" />
+  } @else { <wso-state [loading]="!result()" [error]="result()?.error ?? false" /> }
+</section>

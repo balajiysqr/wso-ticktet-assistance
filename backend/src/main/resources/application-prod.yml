@@ -1,0 +1,8 @@
+wso:
+  mode: prod
+  live: true
+  seed-demo: false
+  webhook-secret: ${WSO_WEBHOOK_SECRET:}
+  assignment-groups: ${WSO_ASSIGNMENT_GROUPS:}
+  environments: ${WSO_ENVIRONMENTS:}
+  rules-resource: ${WSO_RULES_RESOURCE:}

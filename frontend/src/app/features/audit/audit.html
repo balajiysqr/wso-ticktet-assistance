@@ -1,0 +1,28 @@
+<div class="page-header"><div><h1>Audit history</h1><p>Review ticket transitions, actors, and processing results.</p></div></div>
+<section class="panel filter-panel" aria-label="Audit filters">
+  <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
+    <mat-form-field appearance="outline"><mat-label>Ticket, actor, or correlation ID</mat-label><input matInput formControlName="query"></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Action</mat-label><mat-select formControlName="action"><mat-option value="">All actions</mat-option><mat-option value="STATUS_CHANGED">Status changed</mat-option><mat-option value="APPROVAL_SUPERSEDED">Approval superseded</mat-option></mat-select></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>New status</mat-label><mat-select formControlName="status"><mat-option value="">All statuses</mat-option>@for (item of statuses; track item) { <mat-option [value]="item">{{ readable(item) }}</mat-option> }</mat-select></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>From date</mat-label><input matInput type="date" formControlName="from"></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Through date</mat-label><input matInput type="date" formControlName="to"></mat-form-field>
+    <div class="actions filter-actions"><button mat-flat-button type="submit">Apply filters</button><button mat-button type="button" (click)="reset()">Clear</button></div>
+  </form>
+</section>
+@if (invalidRange()) { <p class="notice error" role="alert">The start date must be on or before the end date.</p> }
+<section class="panel">
+  @if (result()?.data; as page) {
+    @if (page.items.length) {
+      <div class="table-scroll"><table aria-label="Audit history">
+        <thead><tr><th>Timestamp</th><th>Ticket number</th><th>Action</th><th>Actor</th><th>Previous status</th><th>New status</th><th>Result</th><th>Correlation ID</th></tr></thead>
+        <tbody>@for (entry of page.items; track $index) {
+          <tr><td>{{ entry.timestamp | date:'MMM d, y, h:mm a' }}</td><td>{{ entry.number }}</td><td>{{ readable(entry.action) }}</td>
+            <td>{{ entry.actor }}</td><td>{{ readable(entry.previousStatus) }}</td><td><wso-status [value]="entry.newStatus" /></td>
+            <td>{{ readable(entry.result) }}</td><td><code>{{ entry.correlationId }}</code></td></tr>
+        }</tbody>
+      </table></div>
+    } @else { <wso-state [empty]="true" message="No audit records match these filters." /> }
+    <mat-paginator [length]="page.total" [pageIndex]="page.page" [pageSize]="page.size" [pageSizeOptions]="[10, 20, 50]"
+      (page)="paginate($event)" aria-label="Audit pages" />
+  } @else { <wso-state [loading]="!result()" [error]="result()?.error ?? false" /> }
+</section>

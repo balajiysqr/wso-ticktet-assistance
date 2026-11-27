@@ -1,0 +1,10 @@
+.git
+**/node_modules
+**/dist
+**/.angular
+**/target
+**/data
+**/test-results
+**/playwright-report
+**/.terraform
+.env

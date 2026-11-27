@@ -1,0 +1,115 @@
+<a class="back-link" routerLink="/tickets">← Back to tickets</a>
+@if (result()?.data; as detail) {
+  <div class="page-header">
+    <div><h1>{{ detail.ticket.number }}</h1><p>{{ detail.ticket.environment }} · {{ readable(detail.ticket.role) }} · {{ readable(detail.ticket.category) }}</p></div>
+    <div class="actions">
+      <wso-status [value]="detail.ticket.status" />
+      @if (detail.canRetry) {
+        <button mat-flat-button [disabled]="working()" (click)="action('tickets/' + detail.ticket.id + '/retry', 'Ticket queued for retry.')">Retry processing</button>
+      }
+      @if (auth.account()?.approvalsEnabled && auth.has('OPERATOR', 'ADMIN') && detail.ticket.status === 'COMPLETED' && detail.investigation?.verifiedDefect) {
+        <button mat-stroked-button [disabled]="working()" (click)="action('approvals/propose/' + detail.ticket.id, 'Synthetic approval request created.')">Propose mock correction</button>
+      }
+    </div>
+  </div>
+  @if (detail.error) { <p class="notice">{{ detail.error }}</p> }
+  @if (feedback()) { <p class="notice" [class.error]="feedbackError()" role="status">{{ feedback() }}</p> }
+  <section class="panel">
+    <mat-tab-group [selectedIndex]="initialTab">
+      <mat-tab label="Original ticket">
+        <div class="tab-content">
+          <h2>{{ detail.original.shortDescription }}</h2><p class="ticket-description">{{ detail.original.description }}</p>
+          <dl class="details-grid">
+            <div><dt>Affected identity</dt><dd>{{ detail.original.affectedUser || 'Missing' }}</dd></div>
+            <div><dt>Assignment group</dt><dd>{{ detail.original.assignmentGroup }}</dd></div>
+            <div><dt>Source version</dt><dd>{{ detail.original.version }}</dd></div>
+            <div><dt>Created</dt><dd>{{ detail.original.createdAt | date:'medium' }}</dd></div>
+            <div><dt>Source updated</dt><dd>{{ detail.original.updatedAt | date:'medium' }}</dd></div>
+          </dl>
+        </div>
+      </mat-tab>
+      <mat-tab label="AI classification">
+        <div class="tab-content">
+          @if (detail.analysis; as analysis) {
+            <span class="tag blue">AI-generated classification</span>
+            <dl class="details-grid">
+              <div><dt>Category</dt><dd>{{ readable(analysis.issueCategory) }}</dd></div>
+              <div><dt>Role</dt><dd>{{ readable(analysis.role) }}</dd></div>
+              <div><dt>Classification uncertainty</dt><dd>{{ analysis.uncertain ? 'Flagged' : 'Unflagged' }}</dd></div>
+              <div><dt>Investigation required</dt><dd>{{ analysis.investigationRequired ? 'Yes' : 'No' }}</dd></div>
+              <div><dt>Missing information</dt><dd>{{ analysis.missingInformation.join(', ') || 'None reported' }}</dd></div>
+            </dl>
+            @for (usage of detail.aiUsage; track $index) {
+              <p class="muted">{{ readable(usage.stage) }} · {{ usage.model }} · prompt {{ usage.promptVersion }} · {{ usage.inputTokens }} input / {{ usage.outputTokens }} output tokens</p>
+            }
+          } @else { <wso-state [empty]="true" message="No classification has been recorded." /> }
+        </div>
+      </mat-tab>
+      <mat-tab label="Investigation">
+        <div class="tab-content">
+          @if (detail.investigation; as investigation) {
+            <span class="tag green">Deterministic rule results</span>
+            <h2>{{ investigation.verifiedDefect ? 'Verified roster inconsistency' : 'No roster inconsistency verified' }}</h2>
+            <p class="muted">Rule version {{ investigation.ruleVersion }} · {{ investigation.date | date:'medium' }}</p>
+            <h3>Datastore evidence</h3>
+            @if (investigation.evidence.length) {
+              <div class="table-scroll"><table aria-label="Datastore evidence">
+                <thead><tr><th>Reference</th><th>Roster kind</th><th>Environment</th><th>Identity match</th><th>Active</th><th>Authoritative</th></tr></thead>
+                <tbody>@for (item of investigation.evidence; track item.reference) {
+                  <tr><td><code>{{ item.reference }}</code></td><td>{{ item.kind }}</td><td>{{ item.environment || 'Unknown' }}</td>
+                  <td>{{ item.identityMatches ? 'Yes' : 'No' }}</td><td>{{ item.active === null ? 'Unknown' : (item.active ? 'Yes' : 'No') }}</td>
+                  <td>{{ item.authoritative ? 'Yes' : 'No' }}</td></tr>
+                }</tbody>
+              </table></div>
+            } @else { <p class="muted">No matching evidence was returned.</p> }
+            <h3>Business rule results</h3>
+            <div class="table-scroll"><table aria-label="Business rule results">
+              <thead><tr><th>Rule</th><th>Result</th><th>Severity</th><th>Required evidence</th><th>Recommendation</th></tr></thead>
+              <tbody>@for (rule of investigation.rules; track rule.id) {
+                <tr><td>{{ rule.name }}<small>{{ rule.id }} · {{ rule.description }}</small></td><td>{{ readable(rule.result) }}</td>
+                <td>{{ readable(rule.severity) }}</td><td>{{ rule.requiredEvidence }}<small>{{ rule.evidenceReferences.join(', ') }}</small></td><td>{{ rule.recommendation }}</td></tr>
+              }</tbody>
+            </table></div>
+            <h3>AI interpretation</h3><p>{{ investigation.aiInterpretation }}</p>
+          } @else { <wso-state [empty]="true" message="No investigation evidence has been recorded." /> }
+        </div>
+      </mat-tab>
+      <mat-tab label="Recommendation">
+        <div class="tab-content">
+          @if (detail.recommendation; as recommendation) {
+            <span class="tag amber">Proposed next action</span>
+            <h2>{{ recommendation.nextAction }}</h2>
+            <p>{{ recommendation.findingSummary }}</p>
+            <dl class="details-grid">
+              <div><dt>Verified root cause</dt><dd>{{ recommendation.rootCause || 'Unconfirmed' }}</dd></div>
+              <div><dt>Evidence references</dt><dd>{{ recommendation.evidenceReferences.join(', ') || 'None cited' }}</dd></div>
+              <div><dt>Missing information</dt><dd>{{ recommendation.missingInformation.join(', ') || 'None reported' }}</dd></div>
+              <div><dt>Manual review</dt><dd>{{ recommendation.manualReview ? 'Required' : 'Unflagged' }}</dd></div>
+            </dl>
+          } @else { <wso-state [empty]="true" message="No recommendation has been recorded." /> }
+          <p class="notice">Actual user access requires separate verification.</p>
+        </div>
+      </mat-tab>
+      <mat-tab label="Timeline & audit">
+        <div class="tab-content">
+          <h2>Processing timeline</h2>
+          <ul class="timeline">@for (entry of detail.history; track $index) {
+            <li><wso-status [value]="entry.newStatus" /><time>{{ entry.timestamp | date:'medium' }}</time></li>
+          }</ul>
+          <h2>Processing attempts</h2>
+          @for (attempt of detail.attempts; track $index) {
+            <p>Attempt {{ attempt.number }} · {{ attempt.started | date:'medium' }} · {{ readable(attempt.result) }}</p>
+          } @empty { <p class="muted">No processing attempts recorded.</p> }
+          <h2>Audit history</h2>
+          <div class="table-scroll"><table aria-label="Ticket audit history">
+            <thead><tr><th>Timestamp</th><th>Action</th><th>Actor</th><th>Result</th><th>Correlation ID</th></tr></thead>
+            <tbody>@for (entry of detail.audit; track $index) {
+              <tr><td>{{ entry.timestamp | date:'medium' }}</td><td>{{ readable(entry.action) }}</td>
+              <td>{{ entry.actor }}</td><td>{{ readable(entry.result) }}</td><td><code>{{ entry.correlationId }}</code></td></tr>
+            }</tbody>
+          </table></div>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </section>
+} @else { <wso-state [loading]="!result()" [error]="result()?.error ?? false" /> }

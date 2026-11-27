@@ -1,0 +1,44 @@
+<div class="page-header">
+  <div><h1>Dashboard</h1><p>Monitor authorization investigations and ticket activity.</p></div>
+  <a mat-flat-button routerLink="/tickets">View tickets <span aria-hidden="true">→</span></a>
+</div>
+@if (summary()?.data; as stats) {
+  <section class="kpis" aria-label="Ticket totals">
+    <article class="panel kpi"><span class="metric-symbol blue" aria-hidden="true">▤</span><span>Total tickets</span><strong>{{ stats.total }}</strong></article>
+    <article class="panel kpi"><span class="metric-symbol blue" aria-hidden="true">◷</span><span>Queued</span><strong>{{ stats.queued }}</strong></article>
+    <article class="panel kpi"><span class="metric-symbol blue" aria-hidden="true">↻</span><span>Processing</span><strong>{{ stats.processing }}</strong></article>
+    <article class="panel kpi"><span class="metric-symbol green" aria-hidden="true">✓</span><span>Completed investigations</span><strong>{{ stats.completed }}</strong></article>
+    <article class="panel kpi"><span class="metric-symbol amber" aria-hidden="true">◇</span><span>Manual review</span><strong>{{ stats.manualReview }}</strong></article>
+    <article class="panel kpi"><span class="metric-symbol red" aria-hidden="true">!</span><span>Failed</span><strong>{{ stats.failed }}</strong></article>
+  </section>
+  <section class="panel processing-strip" aria-label="Processing time">
+    <span class="metric-symbol blue" aria-hidden="true">◴</span>
+    <div><h2>Average processing duration</h2><p>Target {{ duration(stats.targetSeconds) }} under normal operating conditions</p></div>
+    <strong>{{ stats.completed ? duration(stats.averageProcessingSeconds) : '—' }}</strong>
+  </section>
+} @else {
+  <wso-state [loading]="!summary()" [error]="summary()?.error ?? false" />
+}
+<section class="panel">
+  <div class="section-heading"><div><h2>Recent ticket activity</h2><p>Latest updates from the investigation queue</p></div><a mat-button routerLink="/tickets">All tickets →</a></div>
+  @if (activity()?.data; as rows) {
+    @if (rows.length) {
+      <div class="table-scroll">
+        <table aria-label="Recent ticket activity">
+          <thead><tr><th>Ticket number</th><th>Environment</th><th>Status</th><th>Last updated</th><th><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody>
+            @for (row of rows; track row.id) {
+              <tr>
+                <td><a class="ticket-link" [routerLink]="['/tickets', row.id]">{{ row.number }}</a></td>
+                <td><span class="env-tag">{{ row.environment }}</span></td>
+                <td><wso-status [value]="row.status" /></td>
+                <td>{{ row.updatedAt | date:'MMM d, y, h:mm a' }}</td>
+                <td><a mat-button [routerLink]="['/tickets', row.id]" [attr.aria-label]="'View ' + row.number">View →</a></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else { <wso-state [empty]="true" message="No tickets have been received." /> }
+  } @else { <wso-state [loading]="!activity()" [error]="activity()?.error ?? false" /> }
+</section>
